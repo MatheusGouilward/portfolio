@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react'
 import type { Work } from '@/lib/work'
+import { usePalette } from './palette-provider'
 
 /**
  * CaseEditorial — dialeto "editorial cinematográfico" da home (§22.3 REFAZER).
@@ -29,6 +30,16 @@ import type { Work } from '@/lib/work'
  */
 export function CaseEditorial({ work, number }: { work: Work; number: number }) {
   const reduced = useReducedMotion() ?? false
+  const { current } = usePalette()
+  // Blend mode + opacidade do mouse-follow ink se adaptam por paleta —
+  // sem ajuste, multiply some em carvao-giz (paper escuro) e satura em
+  // blueprint-nankin (azul). Decisão UX documentada em CLAUDE.md §24.13.
+  const inkBlend: 'multiply' | 'screen' = current === 'carvao-giz' ? 'screen' : 'multiply'
+  const inkOpacity =
+    current === 'cream-graphite' ? 0.55 :
+    current === 'parchment-sepia' ? 0.70 :
+    current === 'blueprint-nankin' ? 0.40 :
+    0.45 // carvao-giz
   const articleRef = useRef<HTMLElement>(null)
   const [hovering, setHovering] = useState(false)
   // Detecta capacidade de hover real (pointer fino, não touch). Touch devices
@@ -76,8 +87,11 @@ export function CaseEditorial({ work, number }: { work: Work; number: number }) 
         }}
       />
 
-      {/* Mouse follow ink — só quando hovering E não reduced. mix-blend multiply
-          escurece em paletas claras, integra com pencil em paletas escuras. */}
+      {/* Mouse follow ink — blend e opacity adaptam à paleta ativa.
+          - cream-graphite: multiply 0.55 (default)
+          - parchment-sepia: multiply 0.70 (compensa paper amarelado)
+          - blueprint-nankin: multiply 0.40 (reduz saturação azul)
+          - carvao-giz: screen 0.45 (paper escuro inverte multiply) */}
       {showFollowInk ? (
         <motion.div
           aria-hidden
@@ -90,8 +104,8 @@ export function CaseEditorial({ work, number }: { work: Work; number: number }) 
             width: 240,
             height: 240,
             background: `radial-gradient(circle, hsl(${work.hue} / 0.40), transparent 70%)`,
-            mixBlendMode: 'multiply',
-            opacity: 0.55,
+            mixBlendMode: inkBlend,
+            opacity: inkOpacity,
           }}
         />
       ) : null}
