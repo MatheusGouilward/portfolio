@@ -31,7 +31,7 @@ export function CasePreview({ work }: { work: Work }) {
           aria-hidden
           className="mono-upper text-[var(--pencil-mid)] transition-all duration-300 group-hover:translate-x-1 group-hover:text-[var(--pencil-darkest)]"
         >
-          Read →
+          Abrir →
         </span>
       </div>
     </Link>
