@@ -142,15 +142,53 @@ export function HandNote({
   }
 
   // BRANCH 3 — fora de ConstructionSection: Motion whileInView once:true.
+  // Clip-path sweep da esquerda pra direita — lê como "sendo desenhado".
+  // Notas com \n: cada linha sweeps em stagger (reforça sentido de escrita).
+  // Sem \n: sweep único no span (inclui auto-wrap — todas as linhas juntas).
+
+  if (lines) {
+    // Multi-linha explícita — outer span (rotation + y), inner por linha (sweep)
+    return (
+      <motion.span
+        data-construct="handnote"
+        aria-hidden={!on}
+        className={baseClassName}
+        style={baseStyle}
+        initial={{ y: 6, rotate: rotation }}
+        whileInView={{ y: 0, rotate: rotation }}
+        transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
+        viewport={{ once: true, margin: '-60px' }}
+      >
+        {lines.map((line, i) => (
+          <motion.span
+            key={i}
+            style={{ display: 'block' }}
+            initial={{ clipPath: 'inset(0 105% 0 0)' }}
+            whileInView={{ clipPath: 'inset(0 0% 0 0)' }}
+            transition={{
+              duration: 0.7,
+              delay: delay + 0.05 + i * 0.18,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            viewport={{ once: true, margin: '-60px' }}
+          >
+            {line}
+          </motion.span>
+        ))}
+      </motion.span>
+    )
+  }
+
+  // Linha única (ou auto-wrap sem \n) — sweep único
   return (
     <motion.span
       data-construct="handnote"
       aria-hidden={!on}
       className={baseClassName}
       style={baseStyle}
-      initial={{ y: 8, rotate: rotation }}
-      whileInView={{ y: 0, rotate: rotation }}
-      transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ y: 6, rotate: rotation, clipPath: 'inset(0 105% 0 0)' }}
+      whileInView={{ y: 0, rotate: rotation, clipPath: 'inset(0 0% 0 0)' }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
       viewport={{ once: true, margin: '-60px' }}
     >
       {content}

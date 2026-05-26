@@ -29,6 +29,7 @@ export function Manifesto() {
   const riscadaRef = useRef<HTMLDivElement>(null)
   const h1Ref = useRef<HTMLHeadingElement>(null)
   const textRef = useRef<HTMLSpanElement>(null)
+  const cursorRef = useRef<HTMLSpanElement>(null)
 
   /**
    * Parallax assimétrico — a riscada se desloca y: -40px conforme scroll,
@@ -110,25 +111,98 @@ export function Manifesto() {
       // h1 visível agora (cursor pisca sozinho antes do typewriter)
       gsap.set(h1, { opacity: 1 })
 
+      // type 'words,chars' é crítico: SplitText wrappa cada palavra num
+      // inline-block (unidade não-quebrável). Sem isso, chars individuais
+      // são inline-block soltos e o browser quebra entre QUAISQUER dois —
+      // ex: "produtos." virava "produtos" linha 1 + "." linha 2.
       const split = SplitText.create(text, {
-        type: 'chars',
+        type: 'words,chars',
         charsClass: 'char',
+        wordsClass: 'word',
       })
 
-      // Chars iniciam fora do fluxo — cursor fica no início do h1.
-      // Cada um vai pra inline-block no stagger, empurrando o cursor.
-      gsap.set(split.chars, { display: 'none' })
+      // Layout estável: chars ocupam espaço final desde o mount (quebra de
+      // linha calculada 1x, sem teleporte mid-word). Cursor vira absolute
+      // e é movido por JS pra posição do char atual em cada stagger step.
+      // É o melhor dos dois mundos — sem reflow + cursor andando.
+      gsap.set(split.chars, { visibility: 'hidden' })
 
-      const tween = gsap.to(split.chars, {
-        delay: 0.7, // cursor sozinho piscando antes da digitação
-        display: 'inline-block',
+      const cursor = cursorRef.current
+      const chars = split.chars as HTMLElement[]
+
+      // h1 vira anchor absoluto pro cursor
+      h1.style.position = 'relative'
+
+      // Posição do cursor é relativa ao h1 (anchor absoluto). Como cada
+      // palavra agora é inline-block, char.offsetLeft é relativo à palavra,
+      // não ao h1. Precisamos de getBoundingClientRect() pra coordenadas
+      // absolutas e subtrair o rect do h1 pra obter coords locais.
+      const posInH1 = (el: HTMLElement, side: 'left' | 'right') => {
+        const h1Rect = h1.getBoundingClientRect()
+        const elRect = el.getBoundingClientRect()
+        return {
+          x: (side === 'right' ? elRect.right : elRect.left) - h1Rect.left,
+          y: elRect.top - h1Rect.top,
+        }
+      }
+
+      if (cursor && chars[0]) {
+        // Cursor inicia no começo do primeiro char
+        cursor.style.position = 'absolute'
+        cursor.style.marginLeft = '0'
+        cursor.style.verticalAlign = ''
+        cursor.style.transform = ''
+        const { x, y } = posInH1(chars[0], 'left')
+        cursor.style.left = `${x}px`
+        cursor.style.top = `${y}px`
+      }
+
+      const tween = gsap.to(chars, {
+        delay: 1.5, // cursor sozinho piscando antes da digitação (1.5s)
+        visibility: 'visible',
         duration: 0.01,
-        stagger: 0.045,
         ease: 'none',
+        stagger: {
+          each: 0.045,
+          onStart: function () {
+            const char = this.targets()[0] as HTMLElement
+            if (!cursor || !char) return
+            // Cursor pula pra logo depois do char recém-revelado. Coords
+            // via getBoundingClientRect (offsetLeft seria relativo à
+            // palavra wrapper, dava reset por linha).
+            const { x, y } = posInH1(char, 'right')
+            cursor.style.left = `${x}px`
+            cursor.style.top = `${y}px`
+          },
+        },
+        onComplete: () => {
+          // Cursor some no fim — remove .animate-blink (CSS keyframe brigaria
+          // com opacity inline) e faz fade out clean.
+          if (!cursor) return
+          cursor.classList.remove('animate-blink')
+          gsap.to(cursor, {
+            opacity: 0,
+            duration: 0.4,
+            delay: 0.3,
+            ease: 'power2.out',
+          })
+        },
       })
 
       cleanup = () => {
         tween.kill()
+        if (cursor) {
+          gsap.killTweensOf(cursor)
+          cursor.classList.add('animate-blink')
+          cursor.style.opacity = ''
+          cursor.style.position = ''
+          cursor.style.left = ''
+          cursor.style.top = ''
+          cursor.style.marginLeft = ''
+          cursor.style.verticalAlign = ''
+          cursor.style.transform = ''
+        }
+        h1.style.position = ''
         try {
           split.revert()
         } catch {
@@ -212,6 +286,7 @@ export function Manifesto() {
             Reduced motion: cursor escondido (sem CSS animation rodando). */}
         {!reduced ? (
           <span
+            ref={cursorRef}
             aria-hidden
             className="animate-blink"
             style={{

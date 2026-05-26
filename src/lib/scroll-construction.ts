@@ -71,6 +71,7 @@ export function useScrollConstruction(
       }
 
       const splits: Array<{ revert: () => void }> = []
+      const handnoteEls: HTMLElement[] = []
 
       // Detecta se a section já passou da viewport ao mount. Se sim,
       // pulamos a animação (renderiza estado final) — caso contrário a
@@ -159,39 +160,26 @@ export function useScrollConstruction(
         })
       }
 
-      // CAMADA 6 — HandNotes char-by-char ink-settle
+      // CAMADA 6 — HandNotes clip-path sweep (draw left→right)
+      // Sem SplitText pra evitar conflito com rotation inline do span.
+      // Sweep no span inteiro — 1-2 linhas ficam ótimas assim.
       if (layers.handnote) {
         const notes = section.querySelectorAll<HTMLElement>(
           '[data-construct="handnote"]',
         )
         notes.forEach((n) => {
-          const split = new SplitText(n, {
-            type: 'chars,words',
-            charsClass: 'sc-char',
-          })
-          splits.push(split)
+          handnoteEls.push(n)
           if (!alreadyPassed) {
-            gsap.set(split.chars, {
-              opacity: 0,
-              y: 6,
-              filter: 'blur(3px)',
-              scale: 0.88,
-              rotation: () => gsap.utils.random(-3, 3),
-              transformOrigin: 'center bottom',
-              display: 'inline-block',
-              willChange: 'transform, opacity, filter',
+            gsap.set(n, {
+              clipPath: 'inset(0 105% 0 0)',
+              willChange: 'clip-path',
             })
             tl.to(
-              split.chars,
+              n,
               {
-                opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-                scale: 1,
-                rotation: 0,
+                clipPath: 'inset(0 0% 0 0)',
                 ease: 'power2.out',
-                duration: 0.4,
-                stagger: { each: 0.025, from: 'start' },
+                duration: 0.7,
               },
               0.6,
             )
@@ -209,6 +197,10 @@ export function useScrollConstruction(
         tl.scrollTrigger?.kill()
         tl.kill()
         splits.forEach((s) => s.revert())
+        // Limpa clipPath/willChange inline das handnotes (não têm .revert())
+        handnoteEls.forEach((n) =>
+          gsap.set(n, { clearProps: 'clipPath,willChange' }),
+        )
       }
     })
 
