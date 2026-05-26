@@ -211,9 +211,10 @@ export function useScrollConstruction(
 
       // CAMADAS 1, 2, 5 (grid, frame, arrows) — Pass 3 pós-launch.
 
-      // Força refresh do ScrollTrigger pra recalcular positions com
-      // o DOM já com SplitText spans inseridos.
-      ScrollTrigger.refresh()
+      // Sinaliza ao ScrollProvider que o DOM mudou (SplitText spans inseridos).
+      // O provider agrupa pedidos vindos das N ConstructionSection em 1 refresh
+      // debounced via rIC — evita N² recálculo em mobile mid-range.
+      window.dispatchEvent(new Event('mg:needs-st-refresh'))
 
       kill = () => {
         tl.scrollTrigger?.kill()
