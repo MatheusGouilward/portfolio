@@ -41,10 +41,14 @@ export default function HomePage() {
               left: 'calc(100% + 40px)',
             }}
           >
+            {/* delay 3.9s: aguarda toda a animação do manifesto terminar.
+                Timeline: riscada (0.5+0.85=1.35s) → cursor solo (até 1.5s)
+                → typewriter (1.5s + 36 chars × 0.045s ≈ 3.12s) → cursor fade
+                (0.3s delay + 0.4s = até 3.82s). HandNote entra após (~3.9s). */}
             <HandNote
               note={site.manifestoMeta.note}
               rotation={15}
-              delay={1.7}
+              delay={3.9}
               origin="left top"
               align="left"
               maxWidth={220}

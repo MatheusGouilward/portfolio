@@ -1,7 +1,14 @@
 'use client'
 
-import { motion, useReducedMotion } from 'motion/react'
-import { Fragment, useContext, type CSSProperties, type ReactNode } from 'react'
+import { useReducedMotion } from 'motion/react'
+import {
+  Fragment,
+  useContext,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { cn } from '@/lib/utils'
 import { useBlueprint } from './blueprint-provider'
 import { ConstructionContext } from './construction-section'
@@ -11,7 +18,7 @@ type HandNoteProps = {
   note: string
   /** Inclinação em graus. Default -3. */
   rotation?: number
-  /** Delay da entrada (segundos). Aplicado apenas no modo Motion whileInView. */
+  /** Delay extra (segundos) aplicado ao stagger de chars no Branch 3 (GSAP). Ignorado dentro de ConstructionSection. */
   delay?: number
   /** Origem do transform — onde a rotação "ancora". */
   origin?: 'left top' | 'right top' | 'left bottom' | 'right bottom' | 'center'
@@ -27,24 +34,23 @@ type HandNoteProps = {
    * @deprecated A partir do TASKS.md #39, a responsabilidade de animar HandNotes
    * no scroll vive no hook `useScrollConstruction` (CLAUDE.md §23). Marca o span
    * com `data-construct="handnote"` na section pai e o hook captura. A prop
-   * `scrub` agora é ignorada — mantida por compat enquanto callers são
-   * migrados.
+   * `scrub` agora é ignorada — mantida por compat enquanto callers são migrados.
    */
   scrub?: boolean
   className?: string
 }
 
 /**
- * Anotação handwritten solta, sem seta. Vive onde faz sentido em relação
- * ao conteúdo que comenta — geralmente próximo, com rotação orgânica.
+ * Anotação handwritten (DOM text, font Architects Daughter), sem seta.
+ * Vive onde faz sentido em relação ao conteúdo que comenta.
  *
  * Quebra de linha: `\n` no note força quebra exata. Sem `\n` + sem noWrap,
  * usa maxWidth como limite e CSS auto-break.
  *
- * Sempre marca `data-construct="handnote"` no span — se a section pai
- * envolver com <ConstructionSection layers={{ handnote: true }}>, o hook
- * aplica ink-settle char-by-char no scroll. Caso contrário, o atributo
- * fica inerte (zero cost) e a entrada vem de Motion whileInView.
+ * Animação: char-by-char ink-settle (CLAUDE.md §23 layer 6) via GSAP SplitText.
+ *  - Branch 2 (in ConstructionSection): hook do parent assume controle via
+ *    `data-construct="handnote"` em timeline mestre com scrub.
+ *  - Branch 3 (fora): effect local com `ScrollTrigger once: true`.
  */
 export function HandNote({
   note,
@@ -60,6 +66,86 @@ export function HandNote({
   const { on } = useBlueprint()
   const reduced = useReducedMotion() ?? false
   const inConstruction = useContext(ConstructionContext)
+  const spanRef = useRef<HTMLSpanElement>(null)
+
+  // Branch 3 GSAP ink-settle — char-by-char (CLAUDE.md §23 layer 6).
+  // Só dispara fora de ConstructionSection e fora de reduced-motion.
+  // ScrollTrigger once: true replica viewport once do Motion antigo.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (reduced || inConstruction) return
+    const el = spanRef.current
+    if (!el) return
+
+    let cancelled = false
+    let kill: (() => void) | null = null
+
+    Promise.all([
+      // Aguarda fontes carregarem antes de medir/splitar. Sem isso, o
+      // SplitText pode quebrar em larguras de fallback e reflow quando
+      // Architects Daughter chega. Também sincroniza com o manifesto
+      // (que também aguarda fonts.ready), tornando o `delay` determinístico
+      // em relação à timeline do manifesto.
+      document.fonts.ready,
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+      import('gsap/SplitText'),
+    ]).then(([, { gsap }, { ScrollTrigger }, { SplitText }]) => {
+      if (cancelled) return
+      gsap.registerPlugin(ScrollTrigger, SplitText)
+
+      // Word-by-word: cada palavra entra com clip-path sweep (esquerda→direita,
+      // simula caneta passando) + micro-overshoot em y/rotation (pulso da mão).
+      // Lê como "frase sendo escrita", não "particula caindo".
+      const split = new SplitText(el, {
+        type: 'words',
+        wordsClass: 'hn-word',
+      })
+
+      gsap.set(split.words, {
+        opacity: 0,
+        y: 6,
+        rotation: () => gsap.utils.random(-0.8, 0.8),
+        clipPath: 'inset(0 100% 0 0)',
+        display: 'inline-block',
+        transformOrigin: '50% 80%',
+        willChange: 'transform, opacity, clip-path',
+      })
+
+      const tween = gsap.to(split.words, {
+        opacity: 1,
+        y: 0,
+        rotation: 0,
+        clipPath: 'inset(0 0% 0 0)',
+        ease: 'power2.out',
+        duration: 0.34,
+        // stagger.each === duration: cada palavra termina ANTES da próxima
+        // começar (sem overlap). Lê como "uma palavra por vez", não particula
+        // contínua. Ritmo de quem escreve com pausa entre palavras.
+        stagger: { each: 0.34, from: 'start' },
+        delay,
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 90%',
+          once: true,
+        },
+        onComplete: () => {
+          gsap.set(split.words, { clearProps: 'willChange,clipPath' })
+        },
+      })
+
+      kill = () => {
+        tween.scrollTrigger?.kill()
+        tween.kill()
+        split.revert()
+      }
+    })
+
+    return () => {
+      cancelled = true
+      kill?.()
+    }
+  }, [reduced, inConstruction, delay, note])
 
   const hasExplicitBreaks = note.includes('\n')
   const lines = hasExplicitBreaks ? note.split('\n') : null
@@ -109,89 +195,15 @@ export function HandNote({
     className,
   )
 
-  // BRANCH 1 — reduced motion (estado final imediato, sem animação)
-  if (reduced) {
-    return (
-      <span
-        data-construct="handnote"
-        aria-hidden={!on}
-        className={baseClassName}
-        style={{ ...baseStyle, transform: `rotate(${rotation}deg)` }}
-      >
-        {content}
-      </span>
-    )
-  }
-
-  // BRANCH 2 — Dentro de <ConstructionSection>: o hook GSAP controla.
-  // Span puro com rotation inline; SplitText vai quebrar em chars e
-  // gsap.set aplica estado inicial. Sem Motion pra evitar conflito de
-  // transforms (Motion + GSAP brigando em y/rotate causava "animação
-  // inexistente" visual).
-  if (inConstruction) {
-    return (
-      <span
-        data-construct="handnote"
-        aria-hidden={!on}
-        className={baseClassName}
-        style={{ ...baseStyle, transform: `rotate(${rotation}deg)` }}
-      >
-        {content}
-      </span>
-    )
-  }
-
-  // BRANCH 3 — fora de ConstructionSection: Motion whileInView once:true.
-  // Clip-path sweep da esquerda pra direita — lê como "sendo desenhado".
-  // Notas com \n: cada linha sweeps em stagger (reforça sentido de escrita).
-  // Sem \n: sweep único no span (inclui auto-wrap — todas as linhas juntas).
-
-  if (lines) {
-    // Multi-linha explícita — outer span (rotation + y), inner por linha (sweep)
-    return (
-      <motion.span
-        data-construct="handnote"
-        aria-hidden={!on}
-        className={baseClassName}
-        style={baseStyle}
-        initial={{ y: 6, rotate: rotation }}
-        whileInView={{ y: 0, rotate: rotation }}
-        transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
-        viewport={{ once: true, margin: '-60px' }}
-      >
-        {lines.map((line, i) => (
-          <motion.span
-            key={i}
-            style={{ display: 'block' }}
-            initial={{ clipPath: 'inset(0 105% 0 0)' }}
-            whileInView={{ clipPath: 'inset(0 0% 0 0)' }}
-            transition={{
-              duration: 0.7,
-              delay: delay + 0.05 + i * 0.18,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            viewport={{ once: true, margin: '-60px' }}
-          >
-            {line}
-          </motion.span>
-        ))}
-      </motion.span>
-    )
-  }
-
-  // Linha única (ou auto-wrap sem \n) — sweep único
   return (
-    <motion.span
+    <span
+      ref={spanRef}
       data-construct="handnote"
       aria-hidden={!on}
       className={baseClassName}
-      style={baseStyle}
-      initial={{ y: 6, rotate: rotation, clipPath: 'inset(0 105% 0 0)' }}
-      whileInView={{ y: 0, rotate: rotation, clipPath: 'inset(0 0% 0 0)' }}
-      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true, margin: '-60px' }}
+      style={{ ...baseStyle, transform: `rotate(${rotation}deg)` }}
     >
       {content}
-    </motion.span>
+    </span>
   )
 }

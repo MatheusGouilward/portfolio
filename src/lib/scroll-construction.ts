@@ -71,7 +71,6 @@ export function useScrollConstruction(
       }
 
       const splits: Array<{ revert: () => void }> = []
-      const handnoteEls: HTMLElement[] = []
 
       // Detecta se a section já passou da viewport ao mount. Se sim,
       // pulamos a animação (renderiza estado final) — caso contrário a
@@ -160,29 +159,51 @@ export function useScrollConstruction(
         })
       }
 
-      // CAMADA 6 — HandNotes clip-path sweep (draw left→right)
-      // Sem SplitText pra evitar conflito com rotation inline do span.
-      // Sweep no span inteiro — 1-2 linhas ficam ótimas assim.
+      // CAMADA 6 — HandNotes word-by-word com clip-path sweep (caneta no papel).
+      // IMPORTANTE: cada HandNote tem ScrollTrigger PRÓPRIO com `once: true`
+      // (NÃO entra na timeline scrub mestre). Razão: scrub é bidirectional —
+      // scroll up faria as palavras desaparecerem de volta. Uma vez escrito,
+      // o rabisco fica.
+      const noteTweens: gsap.core.Tween[] = []
       if (layers.handnote) {
         const notes = section.querySelectorAll<HTMLElement>(
           '[data-construct="handnote"]',
         )
         notes.forEach((n) => {
-          handnoteEls.push(n)
+          const split = new SplitText(n, {
+            type: 'words',
+            wordsClass: 'sc-word',
+          })
+          splits.push(split)
           if (!alreadyPassed) {
-            gsap.set(n, {
-              clipPath: 'inset(0 105% 0 0)',
-              willChange: 'clip-path',
+            gsap.set(split.words, {
+              opacity: 0,
+              y: 6,
+              rotation: () => gsap.utils.random(-0.8, 0.8),
+              clipPath: 'inset(0 100% 0 0)',
+              display: 'inline-block',
+              transformOrigin: '50% 80%',
+              willChange: 'transform, opacity, clip-path',
             })
-            tl.to(
-              n,
-              {
-                clipPath: 'inset(0 0% 0 0)',
-                ease: 'power2.out',
-                duration: 0.7,
+            const tween = gsap.to(split.words, {
+              opacity: 1,
+              y: 0,
+              rotation: 0,
+              clipPath: 'inset(0 0% 0 0)',
+              ease: 'power2.out',
+              duration: 0.34,
+              // stagger.each === duration: uma palavra por vez, sem overlap.
+              stagger: { each: 0.34, from: 'start' },
+              scrollTrigger: {
+                trigger: n,
+                start: 'top 90%',
+                once: true,
               },
-              0.6,
-            )
+              onComplete: () => {
+                gsap.set(split.words, { clearProps: 'willChange,clipPath' })
+              },
+            })
+            noteTweens.push(tween)
           }
         })
       }
@@ -196,11 +217,11 @@ export function useScrollConstruction(
       kill = () => {
         tl.scrollTrigger?.kill()
         tl.kill()
+        noteTweens.forEach((t) => {
+          t.scrollTrigger?.kill()
+          t.kill()
+        })
         splits.forEach((s) => s.revert())
-        // Limpa clipPath/willChange inline das handnotes (não têm .revert())
-        handnoteEls.forEach((n) =>
-          gsap.set(n, { clearProps: 'clipPath,willChange' }),
-        )
       }
     })
 

@@ -27,6 +27,7 @@ export function Manifesto() {
   const { previous } = site.manifestoMeta
   const heroRef = useRef<HTMLDivElement>(null)
   const riscadaRef = useRef<HTMLDivElement>(null)
+  const riscadaTextRef = useRef<HTMLSpanElement>(null)
   const h1Ref = useRef<HTMLHeadingElement>(null)
   const textRef = useRef<HTMLSpanElement>(null)
   const cursorRef = useRef<HTMLSpanElement>(null)
@@ -73,6 +74,79 @@ export function Manifesto() {
     return () => {
       cancelled = true
       killAll?.()
+    }
+  }, [reduced])
+
+  /**
+   * Riscada — word-by-word clip-path sweep (mesma animação das HandNotes).
+   * Cor: var(--pencil), idêntica às HandNotes. A linha riscante mantém
+   * sua própria animação (pathLength via motion.path) e é coordenada por
+   * delay pra começar APÓS o texto terminar de ser escrito.
+   *
+   * Timeline da riscada (sem overlap entre palavras — stagger.each ===
+   * duration):
+   *  - 0.00s → 1.70s: 5 palavras × 0.34 stagger (texto escreve uma a uma)
+   *  - 1.75s → 2.60s: linha riscante anima pathLength 0→1 (0.85s)
+   */
+  useEffect(() => {
+    if (reduced) return
+    if (typeof window === 'undefined') return
+    const el = riscadaTextRef.current
+    if (!el) return
+
+    let cancelled = false
+    let kill: (() => void) | null = null
+
+    Promise.all([
+      document.fonts.ready,
+      import('gsap'),
+      import('gsap/SplitText'),
+    ]).then(([, { gsap }, { SplitText }]) => {
+      if (cancelled) return
+      gsap.registerPlugin(SplitText)
+
+      const split = new SplitText(el, {
+        type: 'words',
+        wordsClass: 'rs-word',
+      })
+
+      gsap.set(split.words, {
+        opacity: 0,
+        y: 6,
+        rotation: () => gsap.utils.random(-0.8, 0.8),
+        clipPath: 'inset(0 100% 0 0)',
+        display: 'inline-block',
+        transformOrigin: '50% 80%',
+        willChange: 'transform, opacity, clip-path',
+      })
+
+      const tween = gsap.to(split.words, {
+        opacity: 1,
+        y: 0,
+        rotation: 0,
+        clipPath: 'inset(0 0% 0 0)',
+        ease: 'power2.out',
+        duration: 0.34,
+        // stagger.each === duration: uma palavra por vez, sem overlap.
+        stagger: { each: 0.34, from: 'start' },
+        onComplete: () => {
+          gsap.set(split.words, { clearProps: 'willChange,clipPath' })
+        },
+      })
+
+      kill = () => {
+        tween.kill()
+        try {
+          split.revert()
+        } catch {
+          // ignorar
+        }
+      }
+    })
+
+    return () => {
+      cancelled = true
+      kill?.()
     }
   }, [reduced])
 
@@ -232,8 +306,9 @@ export function Manifesto() {
       >
         <span className="relative inline-block max-w-full">
           <span
-            className="hand text-[var(--pencil-mid)]"
-            style={{ fontSize: 'clamp(15px, 1.6vw, 19px)', opacity: 0.78 }}
+            ref={riscadaTextRef}
+            className="hand text-[var(--pencil)]"
+            style={{ fontSize: 'clamp(15px, 1.6vw, 19px)' }}
           >
             {previous}
           </span>
@@ -265,7 +340,10 @@ export function Manifesto() {
                 vectorEffect="non-scaling-stroke"
                 initial={{ pathLength: 0 }}
                 whileInView={{ pathLength: 1 }}
-                transition={{ duration: 0.85, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                // delay 1.75s: aguarda o texto da riscada (5 palavras × 0.34
+                // each = 1.7s, sem overlap) terminar de ser escrito antes da
+                // linha riscar.
+                transition={{ duration: 0.85, delay: 1.75, ease: [0.16, 1, 0.3, 1] }}
                 viewport={{ once: true, margin: '-40px' }}
               />
             )}
