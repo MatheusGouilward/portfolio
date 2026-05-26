@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Craft } from '@/lib/crafts'
 import { formatDate } from '@/lib/utils'
+import { WipBadge } from '@/components/wip-badge'
 
 export function CraftCard({ craft }: { craft: Craft }) {
   return (
@@ -13,12 +14,15 @@ export function CraftCard({ craft }: { craft: Craft }) {
           #{craft.id}
         </span>
 
-        <time
-          dateTime={craft.publishedAt}
-          className="mono-upper text-[var(--pencil-mid)]"
-        >
-          {formatDate(craft.publishedAt)}
-        </time>
+        <div className="flex flex-col items-start gap-2">
+          <time
+            dateTime={craft.publishedAt}
+            className="mono-upper text-[var(--pencil-mid)]"
+          >
+            {formatDate(craft.publishedAt)}
+          </time>
+          {craft.status === 'wip' ? <WipBadge /> : null}
+        </div>
 
         <div>
           <h3 className="text-[clamp(1.125rem,2vw,1.5rem)] font-bold leading-tight tracking-tight text-[var(--pencil-darkest)] transition-colors">

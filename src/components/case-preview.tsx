@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Work } from '@/lib/work'
+import { WipBadge } from '@/components/wip-badge'
 
 export function CasePreview({ work }: { work: Work }) {
   return (
@@ -22,6 +23,11 @@ export function CasePreview({ work }: { work: Work }) {
           <p className="mono-upper text-[var(--pencil-mid)] transition-colors group-hover:text-[var(--pencil-darkest)]">
             {work.company} · {work.domain}
           </p>
+          {work.status === 'wip' ? (
+            <div className="mt-2">
+              <WipBadge />
+            </div>
+          ) : null}
           <h3 className="display-case-hero mt-3 text-balance text-[clamp(1.625rem,3.5vw,2.5rem)] text-[var(--pencil-darkest)]">
             {work.tagline}
           </h3>
