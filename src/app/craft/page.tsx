@@ -3,7 +3,7 @@ import { HandNote } from '@/components/hand-note'
 import { getPublishedCrafts } from '@/lib/crafts'
 
 export const metadata = {
-  title: 'Craft',
+  title: 'Experimentos',
   description: 'Microexperimentos. Cada um é um teste pequeno, focado, executado em código.',
 }
 

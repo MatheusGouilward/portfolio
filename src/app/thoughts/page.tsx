@@ -3,7 +3,7 @@ import { ThoughtListItem } from '@/components/thought-list-item'
 import { getPublishedThoughts } from '@/lib/thoughts'
 
 export const metadata = {
-  title: 'Thoughts',
+  title: 'Notas',
   description: 'Ensaios, notas e reflexões sobre design, código e produto.',
 }
 

@@ -3,7 +3,7 @@ import { HandNote } from '@/components/hand-note'
 import { getPublishedWorks } from '@/lib/work'
 
 export const metadata = {
-  title: 'Work',
+  title: 'Cases',
   description: 'Cases narrativos — vivências em camadas, não problema-solução-resultado.',
 }
 

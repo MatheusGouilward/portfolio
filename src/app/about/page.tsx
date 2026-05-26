@@ -6,7 +6,7 @@ import { SpecCTA } from '@/components/spec-cta'
 import { PolaroidDraggable } from '@/components/polaroid-draggable'
 
 export const metadata = {
-  title: 'About',
+  title: 'Sobre',
   description:
     'Trajetória factual de Matt Goulart — Senior Product Designer em evolução para Design Engineer.',
 }

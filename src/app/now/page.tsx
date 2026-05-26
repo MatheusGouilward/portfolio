@@ -1,7 +1,7 @@
 import { HandNote } from '@/components/hand-note'
 
 export const metadata = {
-  title: 'Now',
+  title: 'Agora',
   description: 'O que estou construindo agora.',
 }
 
