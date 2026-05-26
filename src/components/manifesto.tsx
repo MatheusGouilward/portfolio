@@ -313,7 +313,7 @@ export function Manifesto() {
             {previous}
           </span>
           <svg
-            aria-hidden
+            aria-hidden="true"
             className="pointer-events-none absolute inset-x-0"
             style={{ top: '52%', transform: 'translateY(-50%)' }}
             width="100%"
