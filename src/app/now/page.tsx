@@ -7,6 +7,10 @@ export const metadata = {
 
 const updates = [
   {
+    date: '2026-05-26',
+    body: 'Site no ar. Cases entrando em camadas nas próximas semanas — começando por Jovens Gênios.',
+  },
+  {
     date: '2026-05-18',
     body: 'Construindo este playground. Cases de Jovens Gênios e Sellbie em primeiro lugar.',
   },
