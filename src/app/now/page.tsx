@@ -1,4 +1,5 @@
 import { HandNote } from '@/components/hand-note'
+import { formatDate } from '@/lib/utils'
 
 export const metadata = {
   title: 'Agora',
@@ -23,12 +24,6 @@ const updates = [
     body: 'Estudando workflows AI-augmented a fundo — Claude Code, agentes, prompt-to-component.',
   },
 ]
-
-function formatDate(d: string) {
-  return new Date(d)
-    .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-    .toUpperCase()
-}
 
 export default function NowPage() {
   return (

@@ -6,12 +6,13 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Format a date as "MAY 18, 2026" — uppercase, comma-separated.
- * Used in /craft, /thoughts and /now.
+ * Format a date as "18 MAI 2026" — uppercase, day month year, pt-BR.
+ * Used em /craft, /thoughts e /now (após unificação 26/05).
  */
 export function formatDate(date: Date | string) {
   const d = typeof date === 'string' ? new Date(date) : date
   return d
-    .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
     .toUpperCase()
+    .replace(/\./g, '')
 }
