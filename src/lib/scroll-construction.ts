@@ -53,10 +53,11 @@ export function useScrollConstruction(
     let kill: (() => void) | null = null
 
     Promise.all([
+      document.fonts.ready,
       import('gsap'),
       import('gsap/ScrollTrigger'),
       import('gsap/SplitText'),
-    ]).then(([{ gsap }, { ScrollTrigger }, { SplitText }]) => {
+    ]).then(([, { gsap }, { ScrollTrigger }, { SplitText }]) => {
       if (cancelled) return
       gsap.registerPlugin(ScrollTrigger, SplitText)
 
