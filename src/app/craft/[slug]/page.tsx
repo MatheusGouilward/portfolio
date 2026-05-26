@@ -29,7 +29,7 @@ export default async function CraftDetail({ params }: { params: Promise<{ slug: 
       <p className="mt-3 max-w-[58ch] text-base text-[var(--pencil-mid)]">{craft.description}</p>
       {craft.status === 'wip' ? (
         <div className="mt-12 border border-dashed border-[var(--line)] bg-[var(--paper-2)]/40 p-12 text-center text-sm text-[var(--pencil-mid)]">
-          Demonstração interativa em construção.
+          Esse experimento ainda está rascunhado fora do código. Em breve, vivo aqui.
         </div>
       ) : null}
     </article>

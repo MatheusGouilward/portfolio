@@ -28,7 +28,7 @@ export default async function ThoughtDetail({ params }: { params: Promise<{ slug
       </h1>
       <p className="mt-3 max-w-[58ch] text-base text-[var(--pencil-mid)]">{t.excerpt}</p>
       <div className="mt-12 border border-dashed border-[var(--line)] bg-[var(--paper-2)] p-12 text-center text-sm text-[var(--pencil-mid)]">
-        Texto completo em construção. MDX pipeline na fase pós-launch.
+        Essa nota ainda está no caderno. Volto pra escrever em breve.
       </div>
     </article>
   )

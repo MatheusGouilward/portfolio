@@ -38,7 +38,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ slug: s
         <CaseLayer key={layer.title} layer={layer} index={i}>
           {work.status === 'wip' ? (
             <div className="mono-upper border border-dashed border-[var(--line)] bg-[var(--paper-2)]/40 p-12 text-center text-[var(--pencil-mid)]">
-              Componente interativo em construção.
+              Componente vivo entrando aqui em camadas nas próximas semanas.
             </div>
           ) : null}
         </CaseLayer>
