@@ -238,7 +238,7 @@ export function Manifesto() {
         ease: 'none',
         stagger: {
           each: 0.045,
-          onStart: function () {
+          onStart: function (this: gsap.core.Tween) {
             const char = this.targets()[0] as HTMLElement
             if (!cursor || !char) return
             // Cursor pula pra logo depois do char recém-revelado. Coords
