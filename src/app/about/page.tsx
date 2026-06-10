@@ -50,7 +50,7 @@ const timeline: Milestone[] = [
 
 export default function AboutPage() {
   return (
-    <div className="relative mx-auto max-w-5xl px-6 pt-24 pb-12 sm:px-10 sm:pt-32">
+    <div className="relative mx-auto max-w-7xl px-6 pt-24 pb-12 sm:px-10 sm:pt-32">
       {/* Polaroid arrastável — gesto humano, anti-cheiro-de-IA (§22.7).
           Posicionada no canto superior-direito do wrapper em xl+; oculta em <md. */}
       <PolaroidDraggable

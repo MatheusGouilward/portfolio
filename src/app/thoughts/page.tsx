@@ -11,7 +11,7 @@ export default function ThoughtsIndex() {
   const thoughts = getPublishedThoughts()
 
   return (
-    <div className="mx-auto max-w-5xl px-6 pt-24 pb-12 sm:px-10 sm:pt-32">
+    <div className="mx-auto max-w-7xl px-6 pt-24 pb-12 sm:px-10 sm:pt-32">
       <header className="mb-20 max-w-4xl sm:mb-28">
         <p className="mono-upper text-[var(--pencil-mid)]">Thoughts</p>
         <h1 className="display-monumental mt-8 text-balance text-[clamp(3rem,8vw,7rem)]">

@@ -3,6 +3,7 @@ import { site } from '@/lib/site'
 import { Manifesto } from '@/components/manifesto'
 import { StatusRow } from '@/components/status-row'
 import { CraftRow } from '@/components/craft-row'
+import { TerminalTypewriter } from '@/components/terminal-typewriter'
 import { CaseEditorial } from '@/components/case-editorial'
 import { ThoughtsEditorial } from '@/components/thoughts-editorial'
 import { HandNote } from '@/components/hand-note'
@@ -19,7 +20,7 @@ export default function HomePage() {
   const works = getPublishedWorks()
 
   return (
-    <div className="mx-auto max-w-5xl px-6 pb-12 sm:px-10">
+    <div className="mx-auto max-w-7xl px-6 pb-12 sm:px-10">
       {/* Hero/Manifesto — section above the fold. Usa <section> normal
           (não ConstructionSection) porque scroll-construction não anima
           visualmente acima do fold (trigger 'top 85%' já passed no mount).
@@ -41,14 +42,14 @@ export default function HomePage() {
               left: 'calc(100% + 40px)',
             }}
           >
-            {/* delay 3.9s: aguarda toda a animação do manifesto terminar.
-                Timeline: riscada (0.5+0.85=1.35s) → cursor solo (até 1.5s)
-                → typewriter (1.5s + 36 chars × 0.045s ≈ 3.12s) → cursor fade
-                (0.3s delay + 0.4s = até 3.82s). HandNote entra após (~3.9s). */}
+            {/* delay 3.1s: aguarda toda a animação do manifesto terminar.
+                Timeline: cursor solo (0.7s) → typewriter (0.7s + 36 chars ×
+                0.045s ≈ 2.32s) → cursor fade (0.3s delay + 0.4s = até 3.02s).
+                HandNote entra após (~3.1s) junto com a riscada. */}
             <HandNote
               note={site.manifestoMeta.note}
               rotation={15}
-              delay={3.9}
+              delay={3.1}
               origin="left top"
               align="left"
               maxWidth={220}
@@ -115,22 +116,25 @@ export default function HomePage() {
 
         {/* Header da seção É um prompt — terminal real, não label decorativa */}
         <header className="flex items-baseline justify-between font-mono text-[13px] text-[var(--pencil-mid)]">
-          <span>
+          <span data-tw-line>
             <span aria-hidden>$ </span>
-            git log --oneline mattgoulart/portfolio
+            <span data-scramble="title">git log --oneline mattgoulart/portfolio</span>
           </span>
           <Link
             href="/craft"
+            data-tw-line
             className="text-[var(--pencil-mid)] transition-colors hover:text-[var(--pencil-darkest)]"
           >
-            --all →
+            <span data-scramble="tags">--all →</span>
           </Link>
         </header>
 
+        <TerminalTypewriter />
+
         <div className="relative">
           <ol className="mt-6 font-mono" role="list">
-            {crafts.map((c, i) => (
-              <CraftRow key={c.id} craft={c} index={i} />
+            {crafts.map((c) => (
+              <CraftRow key={c.id} craft={c} />
             ))}
           </ol>
 

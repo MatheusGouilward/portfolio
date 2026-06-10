@@ -9,7 +9,7 @@ export function SiteHeader() {
       className="sticky top-0 z-30 w-full backdrop-blur-md"
       style={{ background: 'color-mix(in oklab, var(--paper) 78%, transparent)' }}
     >
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6 sm:px-10">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 sm:px-10">
         <Link
           href="/"
           className="mono-upper text-[var(--pencil-darkest)] transition-opacity hover:opacity-70"

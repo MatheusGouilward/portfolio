@@ -64,3 +64,7 @@ next-env.d.ts
 /discovery/
 /research/
 /design/
+
+# perfil pessoal — NUNCA vai pro repo público (contém faixa salarial,
+# contexto privado de carreira e notas internas). Auditoria 2026-06-10.
+/context/

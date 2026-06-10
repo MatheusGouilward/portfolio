@@ -10,7 +10,7 @@ export default function TokensDinamicosCraft() {
   const entries = Object.entries(palettes) as [PaletteKey, (typeof palettes)[PaletteKey]][]
 
   return (
-    <article className="mx-auto max-w-5xl px-6 pt-16 pb-16 sm:px-10 sm:pt-24">
+    <article className="mx-auto max-w-7xl px-6 pt-16 pb-16 sm:px-10 sm:pt-24">
       <header className="mb-12 mono-upper text-[var(--pencil-mid)]">
         #003 · 18 mai 2026 · design system · view transitions
       </header>

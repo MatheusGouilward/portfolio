@@ -225,7 +225,7 @@ p { text-wrap: pretty; line-height: 1.6; }
   }
 }
 .animate-blink {
-  animation: blink 1.2s steps(1) infinite;
+  animation: blink 0.6s steps(1) infinite;
 }
 
 /* View Transitions — swap de tema/route sem flicker */

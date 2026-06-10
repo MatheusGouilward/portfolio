@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <SiteHeader />
             {/* Main ocupa viewport inteiro. Cada page controla seu próprio
-                container max-w-5xl. Margens externas ficam disponíveis pra
+                container max-w-7xl. Margens externas ficam disponíveis pra
                 anotações handwritten — desenho técnico, anotação ao redor. */}
             <main id="main" className="w-full">
               {children}

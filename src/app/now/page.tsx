@@ -27,7 +27,7 @@ const updates = [
 
 export default function NowPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 pt-24 pb-12 sm:px-10 sm:pt-32">
+    <div className="mx-auto max-w-7xl px-6 pt-24 pb-12 sm:px-10 sm:pt-32">
       <header className="mb-20 max-w-3xl">
         <p className="mono-upper text-[var(--pencil-mid)]">Now</p>
         <h1 className="display-monumental mt-8 text-balance text-[clamp(2.5rem,6vw,5rem)]">

@@ -3,7 +3,7 @@ import { HandNote } from '@/components/hand-note'
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex min-h-[60dvh] max-w-5xl flex-col items-center justify-center px-6 sm:px-10">
+    <div className="mx-auto flex min-h-[60dvh] max-w-7xl flex-col items-center justify-center px-6 sm:px-10">
       <div className="relative w-full max-w-[40rem] text-center">
         <p className="mono-upper text-[var(--pencil-mid)]">404</p>
         <h1 className="display-monumental mt-6 text-balance text-[clamp(2.5rem,6vw,5rem)]">

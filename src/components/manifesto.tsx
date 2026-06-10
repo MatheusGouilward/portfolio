@@ -83,10 +83,13 @@ export function Manifesto() {
    * sua própria animação (pathLength via motion.path) e é coordenada por
    * delay pra começar APÓS o texto terminar de ser escrito.
    *
-   * Timeline da riscada (sem overlap entre palavras — stagger.each ===
-   * duration):
-   *  - 0.00s → 1.70s: 5 palavras × 0.34 stagger (texto escreve uma a uma)
-   *  - 1.75s → 2.60s: linha riscante anima pathLength 0→1 (0.85s)
+   * Entra APÓS o manifesto terminar de ser digitado (delay 3.1s), em
+   * paralelo com o HandNote "e esse site é meu sistema" em page.tsx.
+   *
+   * Timeline da riscada (t=delay base, sem overlap entre palavras —
+   * stagger.each === duration):
+   *  - 3.10s → 4.80s: 5 palavras × 0.34 stagger (texto escreve uma a uma)
+   *  - 4.85s → 5.25s: linha riscante anima pathLength 0→1 (0.4s linear)
    */
   useEffect(() => {
     if (reduced) return
@@ -127,6 +130,9 @@ export function Manifesto() {
         clipPath: 'inset(0 0% 0 0)',
         ease: 'power2.out',
         duration: 0.34,
+        // delay 3.1s: entra em paralelo com o HandNote do gutter, após o
+        // manifesto terminar de ser digitado e o cursor fazer fade out.
+        delay: 3.1,
         // stagger.each === duration: uma palavra por vez, sem overlap.
         stagger: { each: 0.34, from: 'start' },
         onComplete: () => {
@@ -232,7 +238,7 @@ export function Manifesto() {
       }
 
       const tween = gsap.to(chars, {
-        delay: 1.5, // cursor sozinho piscando antes da digitação (1.5s)
+        delay: 0.7, // cursor sozinho piscando antes da digitação (0.7s)
         visibility: 'visible',
         duration: 0.01,
         ease: 'none',
@@ -338,12 +344,20 @@ export function Manifesto() {
                 strokeLinecap="round"
                 fill="none"
                 vectorEffect="non-scaling-stroke"
-                initial={{ pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                // delay 1.75s: aguarda o texto da riscada (5 palavras × 0.34
-                // each = 1.7s, sem overlap) terminar de ser escrito antes da
-                // linha riscar.
-                transition={{ duration: 0.85, delay: 1.75, ease: [0.16, 1, 0.3, 1] }}
+                // opacity: 0 inicial esconde a "rolha" arredondada que
+                // strokeLinecap='round' renderiza em pathLength: 0 (visível
+                // como pontinho antes do delay). Vira opacity: 1 instant
+                // no início do tween — não interfere no feel do traço.
+                initial={{ pathLength: 0, opacity: 0 }}
+                whileInView={{ pathLength: 1, opacity: 1 }}
+                // delay 4.85s: 3.1s (entrada da riscada após manifesto) + 1.75s
+                // (5 palavras × 0.34s + buffer pra começar APÓS o texto pronto).
+                // ease linear + 0.4s curtinho: feel de caneta riscando com
+                // pressão constante, não linha "arrastada pra dentro".
+                transition={{
+                  pathLength: { duration: 0.4, delay: 4.85, ease: 'linear' },
+                  opacity: { duration: 0, delay: 4.85 },
+                }}
                 viewport={{ once: true, margin: '-40px' }}
               />
             )}

@@ -10,7 +10,7 @@ const socials = [
 export function SiteFooter() {
   return (
     <footer className="mt-40 border-t border-[var(--line)]">
-      <div className="mx-auto max-w-5xl px-6 py-14 sm:px-10">
+      <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10">
         <div className="grid gap-10 sm:grid-cols-[1fr_auto]">
           <div>
             <p className="text-2xl font-black tracking-tight text-[var(--pencil-darkest)]">
@@ -39,7 +39,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl px-6 pb-10 sm:px-10">
+      <div className="mx-auto max-w-7xl px-6 pb-10 sm:px-10">
         <p
           className="hand text-[var(--pencil)]"
           style={{ fontSize: 'clamp(17px, 1.8vw, 22px)', lineHeight: 1.3 }}

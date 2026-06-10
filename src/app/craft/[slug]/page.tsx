@@ -19,7 +19,7 @@ export default async function CraftDetail({ params }: { params: Promise<{ slug: 
   if (!craft) notFound()
 
   return (
-    <article className="mx-auto max-w-5xl px-6 pt-16 pb-8 sm:px-10 sm:pt-24">
+    <article className="mx-auto max-w-7xl px-6 pt-16 pb-8 sm:px-10 sm:pt-24">
       <header className="mb-8 mono-upper text-[var(--pencil-mid)]">
         #{craft.id} · {formatDate(craft.publishedAt)} · {craft.tags.join(' · ')}
       </header>
